@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="sunshine">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KietLayLoi.EngJoy — Học Tiếng Anh Cá Nhân Hóa & Vui Nhộn</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brand-home-btn" aria-label="Về trang chủ KietLayLoi.EngJoy">
+          <span class="brand-logo" id="header-avatar">🐱</span>
+          <div class="brand-text">
+            <span class="brand-name">KietLayLoi.EngJoy</span>
+            <span class="brand-sub" id="header-title-badge">Tân binh chăm chỉ</span>
+          </div>
+        </button>
+
+        <nav class="desktop-nav" aria-label="Điều hướng chính">
+          <button type="button" class="nav-btn active" data-tab="home">
+            <span class="nav-ico">🏠</span><span>Trang chủ</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="play">
+            <span class="nav-ico">🎮</span><span>Mini-game</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="speak">
+            <span class="nav-ico">🎙️</span><span>Giao tiếp AI</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="review">
+            <span class="nav-ico">🧠</span><span>Ôn bài cũ</span>
+            <span class="nav-badge hidden" id="nav-review-badge">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="rewards">
+            <span class="nav-ico">🏆</span><span>Xếp hạng & Quà</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="settings">
+            <span class="nav-ico">🎯</span><span>Mục tiêu & Nhắc</span>
+          </button>
+        </nav>
+
+        <div class="topbar-stats">
+          <div class="stat-pill stat-streak" title="Chuỗi ngày học liên tiếp">
+            <span>🔥</span>
+            <strong id="stat-streak">1</strong>
+          </div>
+          <div class="stat-pill stat-xp" title="Tổng điểm XP">
+            <span>⭐</span>
+            <strong id="stat-xp">0</strong>
+          </div>
+          <div class="stat-pill stat-coins" title="Xu vàng đổi quà ảo">
+            <span>🪙</span>
+            <strong id="stat-coins">50</strong>
+          </div>
+          <button type="button" class="icon-btn" id="sound-toggle-btn" title="Bật / Tắt âm thanh vui nhộn" aria-label="Bật hoặc tắt âm thanh">
+            🔊
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Smart Reminder Banner -->
+    <div id="reminder-banner" class="reminder-banner hidden" role="status">
+      <div class="reminder-banner-inner">
+        <div class="reminder-banner-msg">
+          <span class="reminder-bell">🔔</span>
+          <span id="reminder-banner-text">Đến giờ học tiếng Anh rồi! Chỉ cần 3 phút để giữ vững chuỗi ngày học nhé.</span>
+        </div>
+        <div class="reminder-banner-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="banner-play-now-btn">Học ngay 3 phút</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="banner-dismiss-btn">Để sau</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="tab-view active">
+        <div class="hero-grid">
+          <!-- Personalized Welcome + Goal Card -->
+          <div class="card hero-card">
+            <div class="hero-header">
+              <div class="hero-avatar-wrap">
+                <div class="hero-avatar" id="home-avatar">🐱</div>
+                <span class="level-chip" id="home-level-chip">Cơ bản</span>
+              </div>
+              <div class="hero-intro">
+                <p class="greeting-sub" id="home-greeting-time">Chào buổi sáng!</p>
+                <h1 class="greeting-title">Xin chào, <span id="home-user-name">Bạn mới</span>! 👋</h1>
+                <p class="hero-goal-quote">
+                  🎯 Mục tiêu: <strong id="home-personal-goal">Giao tiếp tự tin mỗi ngày</strong>
+                </p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="home-edit-goal-btn">
+                ✏️ Sửa mục tiêu
+              </button>
+            </div>
+
+            <div class="daily-goal-box">
+              <div class="daily-goal-top">
+                <span>Tiến độ hôm nay</span>
+                <strong><span id="home-today-xp">0</span> / <span id="home-daily-target">100</span> XP</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="home-goal-progress" style="width: 0%"></div>
+              </div>
+              <p class="daily-goal-hint" id="home-goal-hint">Làm 1 ván mini-game nhỏ để khởi động ngày mới nhé!</p>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="home-quick-play-btn">
+                🎮 Chơi Mini-game ngay
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="home-quick-speak-btn">
+                🎙️ Giao tiếp với AI
+              </button>
+              <button type="button" class="btn btn-outline btn-lg" id="home-quick-review-btn">
+                🧠 Ôn bài cũ (<span id="home-due-count">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Motivation & Reminder Summary Card -->
+          <div class="card side-summary-card">
+            <div class="card-title-row">
+              <h2>📅 Nhắc nhở & Động lực</h2>
+              <button type="button" class="link-btn" data-go-tab="settings">Cài đặt</button>
+            </div>
+
+            <div class="mini-metric-grid">
+              <div class="mini-metric">
+                <span class="mini-metric-ico">🏅</span>
+                <div>
+                  <div class="mini-metric-val" id="home-league-name">Hạng Đồng</div>
+                  <div class="mini-metric-lbl">Bảng xếp hạng</div>
+                </div>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric-ico">📚</span>
+                <div>
+                  <div class="mini-metric-val"><span id="home-learned-count">0</span> / <span id="home-total-vocab">60</span></div>
+                  <div class="mini-metric-lbl">Từ đã chạm qua</div>
+                </div>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric-ico">🛡️</span>
+                <div>
+                  <div class="mini-metric-val" id="home-shields-count">1</div>
+                  <div class="mini-metric-lbl">Khiên giữ Streak</div>
+                </div>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric-ico">💡</span>
+                <div>
+                  <div class="mini-metric-val" id="home-hints-count">2</div>
+                  <div class="mini-metric-lbl">Vé gợi ý 50/50</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="reminder-status-box">
+              <div>
+                <div class="reminder-status-title">⏰ Nhắc học mỗi ngày</div>
+                <div class="reminder-status-sub" id="home-reminder-summary">Đang bật lúc 20:00 mỗi tối</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" id="home-test-notify-btn">Nhắc thử</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Topics Section -->
+        <div class="section-header">
+          <div>
+            <h2>🗺️ Chọn chủ đề bạn muốn học</h2>
+            <p class="section-sub">Mỗi chủ đề gồm từ vựng thực tế, phát âm chuẩn và mini-game trắc nghiệm vui nhộn.</p>
+          </div>
+          <div class="filter-pills" id="home-topic-filter">
+            <button type="button" class="chip active" data-filter="all">Tất cả</button>
+            <button type="button" class="chip" data-filter="beginner">Cơ bản</button>
+            <button type="button" class="chip" data-filter="intermediate">Trung cấp</button>
+            <button type="button" class="chip" data-filter="advanced">Nâng cao</button>
+          </div>
+        </div>
+
+        <div id="topics-grid" class="topics-grid"></div>
+      </section>
+
+      <!-- TAB 2: MINI-GAME -->
+      <section id="tab-play" class="tab-view">
+        <!-- Setup Screen -->
+        <div id="game-setup-view" class="game-setup-view">
+          <div class="section-header">
+            <div>
+              <h2>🎮 Phòng Mini-game Trắc nghiệm</h2>
+              <p class="section-sub">Trả lời nhanh, tích Combo Streak để nhân đôi điểm XP và rinh Xu Vàng!</p>
+            </div>
+          </div>
+
+          <div class="setup-grid">
+            <div class="card">
+              <h3>1. Chọn chủ đề luyện tập</h3>
+              <div id="game-topic-selector" class="topic-pill-grid"></div>
+            </div>
+
+            <div class="card">
+              <h3>2. Chọn chế độ Mini-game</h3>
+              <div class="mode-list" id="game-mode-selector">
+                <label class="mode-card selected" data-mode="mixed">
+                  <input type="radio" name="gameMode" value="mixed" checked />
+                  <div class="mode-ico">⚡</div>
+                  <div class="mode-info">
+                    <strong>Thử thách Tổng hợp (6 câu)</strong>
+                    <span>Kết hợp Nghĩa Việt–Anh, Điền từ vào câu và Nghe chọn đáp án.</span>
+                  </div>
+                </label>
+                <label class="mode-card" data-mode="listening">
+                  <input type="radio" name="gameMode" value="listening" />
+                  <div class="mode-ico">🎧</div>
+                  <div class="mode-info">
+                    <strong>Tai Thính Phản Xạ (6 câu)</strong>
+                    <span>Nghe phát âm tiếng Anh và chọn đúng từ hoặc nghĩa tiếng Việt.</span>
+                  </div>
+                </label>
+                <label class="mode-card" data-mode="match">
+                  <input type="radio" name="gameMode" value="match" />
+                  <div class="mode-ico">🧩</div>
+                  <div class="mode-info">
+                    <strong>Ghép Cặp Siêu Tốc (6 cặp)</strong>
+                    <span>Chạm nối từ tiếng Anh với nghĩa tiếng Việt càng nhanh càng nhiều điểm!</span>
+                  </div>
+                </label>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-lg btn-block" id="start-game-btn">
+                🚀 Bắt đầu chơi ngay!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz Arena -->
+        <div id="game-arena-view" class="game-arena-view hidden">
+          <div class="arena-topbar">
+            <button type="button" class="btn btn-sm btn-ghost" id="quit-game-btn">✕ Thoát</button>
+            <div class="arena-progress-wrap">
+              <div class="progress-track">
+                <div class="progress-fill" id="arena-progress-bar" style="width: 0%"></div>
+              </div>
+              <span class="arena-step-text" id="arena-step-text">1 / 6</span>
+            </div>
+            <div class="arena-hud">
+              <span class="hud-badge hud-hearts" id="arena-hearts">❤️❤️❤️</span>
+              <span class="hud-badge hud-combo hidden" id="arena-combo">🔥 x1</span>
+              <span class="hud-badge hud-score">⭐ <span id="arena-score">0</span></span>
+            </div>
+          </div>
+
+          <!-- Multiple Choice / Listening Card -->
+          <div id="quiz-question-card" class="card quiz-card">
+            <div class="quiz-meta-row">
+              <span class="quiz-type-tag" id="quiz-type-tag">Trắc nghiệm nghĩa</span>
+              <span class="quiz-topic-tag" id="quiz-topic-tag">✈️ Du lịch</span>
+              <button type="button" class="btn btn-sm btn-outline" id="use-hint-btn" title="Dùng 1 vé 50/50 loại bỏ 2 đáp án sai">
+                💡 50/50 (<span id="arena-hints-left">2</span>)
+              </button>
+            </div>
+
+            <div class="quiz-prompt-area" id="quiz-prompt-area">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="quiz-options-grid" id="quiz-options-grid">
+              <!-- 4 option buttons -->
+            </div>
+
+            <div id="quiz-feedback-box" class="quiz-feedback-box hidden">
+              <div class="feedback-content">
+                <div class="feedback-title" id="feedback-title">Chính xác!</div>
+                <div class="feedback-detail" id="feedback-detail"></div>
+              </div>
+              <button type="button" class="btn btn-primary" id="quiz-next-btn">Tiếp tục →</button>
+            </div>
+          </div>
+
+          <!-- Speed Match Board -->
+          <div id="match-board-card" class="card quiz-card hidden">
+            <div class="quiz-meta-row">
+              <span class="quiz-type-tag">🧩 Ghép cặp siêu tốc</span>
+              <span class="quiz-topic-tag" id="match-timer-badge">⏱️ 0s</span>
+            </div>
+            <p class="match-instruction">Chọn 1 thẻ Tiếng Anh và 1 thẻ Nghĩa Tiếng Việt tương ứng để ghép cặp!</p>
+            <div class="match-columns">
+              <div id="match-col-en" class="match-col"></div>
+              <div id="match-col-vi" class="match-col"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory Summary -->
+        <div id="game-summary-view" class="game-summary-view hidden">
+          <div class="card summary-card">
+            <div class="summary-mascot" id="summary-mascot">🎉</div>
+            <h2 id="summary-heading">Tuyệt vời ông mặt trời!</h2>
+            <p class="summary-sub" id="summary-subheading">Bạn vừa hoàn thành xuất sắc vòng luyện tập.</p>
+
+            <div class="summary-stats-grid">
+              <div class="summary-stat">
+                <span class="summary-stat-val" id="sum-total-xp">+80 XP</span>
+                <span class="summary-stat-lbl">Tổng điểm nhận được</span>
+              </div>
+              <div class="summary-stat">
+                <span class="summary-stat-val" id="sum-coins">+25 🪙</span>
+                <span class="summary-stat-lbl">Xu Vàng thưởng</span>
+              </div>
+              <div class="summary-stat">
+                <span class="summary-stat-val" id="sum-accuracy">100%</span>
+                <span class="summary-stat-lbl">Độ chính xác</span>
+              </div>
+              <div class="summary-stat">
+                <span class="summary-stat-val" id="sum-max-combo">🔥 x5</span>
+                <span class="summary-stat-lbl">Combo cao nhất</span>
+              </div>
+            </div>
+
+            <div class="score-breakdown" id="score-breakdown"></div>
+            <div id="summary-new-badges" class="new-badges-wrap hidden"></div>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="play-again-btn">🔁 Chơi vòng nữa</button>
+              <button type="button" class="btn btn-secondary btn-lg hidden" id="review-mistakes-btn">🧠 Ôn lại câu sai</button>
+              <button type="button" class="btn btn-outline btn-lg" id="back-to-setup-btn">Chọn chủ đề khác</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REVIEW OLD LESSONS -->
+      <section id="tab-review" class="tab-view">
+        <div class="section-header">
+          <div>
+            <h2>🧠 Ôn luyện lại bài cũ</h2>
+            <p class="section-sub">Hệ thống ghi nhớ thông minh tự động nhắc lại những từ bạn dễ quên hoặc đã lâu chưa ôn.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="start-review-quiz-btn">
+            ⚡ Mini-game Ôn tập ngay
+          </button>
+        </div>
+
+        <div class="review-overview-grid">
+          <div class="card review-stat-card urgent">
+            <div class="review-stat-num" id="rev-due-num">0</div>
+            <div class="review-stat-lbl">Cần ôn gấp</div>
+          </div>
+          <div class="card review-stat-card learning">
+            <div class="review-stat-num" id="rev-learning-num">0</div>
+            <div class="review-stat-lbl">Đang ghi nhớ</div>
+          </div>
+          <div class="card review-stat-card mastered">
+            <div class="review-stat-num" id="rev-mastered-num">0</div>
+            <div class="review-stat-lbl">Đã thành thạo</div>
+          </div>
+        </div>
+
+        <!-- Flashcard Deck -->
+        <div class="card flashcard-section">
+          <div class="card-title-row">
+            <h3>📇 Lật thẻ Flashcard thông minh</h3>
+            <div class="flashcard-controls-top">
+              <select id="review-deck-filter" class="select-input" aria-label="Chọn bộ thẻ ôn tập">
+                <option value="due">Từ cần ôn / vừa học</option>
+                <option value="mistakes">Từ hay trả lời sai</option>
+                <option value="all">Tất cả từ đã học</option>
+              </select>
+              <span class="deck-counter" id="deck-counter">0 / 0</span>
+            </div>
+          </div>
+
+          <div id="flashcard-stage" class="flashcard-stage">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Vocabulary History Table -->
+        <div class="card">
+          <div class="card-title-row">
+            <h3>📖 Sổ tay từ vựng đã học</h3>
+            <select id="vocab-list-topic-filter" class="select-input" aria-label="Lọc theo chủ đề">
+              <option value="all">Tất cả chủ đề</option>
+            </select>
+          </div>
+          <div id="learned-vocab-list" class="learned-vocab-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LEADERBOARD & REWARDS -->
+      <section id="tab-rewards" class="tab-view">
+        <div class="rewards-grid">
+          <!-- Leaderboard -->
+          <div class="card leaderboard-card">
+            <div class="card-title-row">
+              <div>
+                <h2>🏆 Bảng xếp hạng tuần</h2>
+                <p class="section-sub" id="league-subtitle">Bạn đang ở Giải Đồng — Tích XP để thăng hạng!</p>
+              </div>
+              <span class="league-pill" id="league-badge-pill">🥉 Giải Đồng</span>
+            </div>
+
+            <div class="podium-row" id="leaderboard-podium"></div>
+            <div class="leaderboard-list" id="leaderboard-list"></div>
+          </div>
+
+          <!-- Badges & Virtual Rewards Shop -->
+          <div class="rewards-right-col">
+            <div class="card">
+              <div class="card-title-row">
+                <h2>🎖️ Huy hiệu thành tích</h2>
+                <span class="badge-count-pill" id="badges-unlocked-count">0 / 8</span>
+              </div>
+              <div id="badges-grid" class="badges-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title-row">
+                <div>
+                  <h2>🎁 Cửa hàng Phần thưởng ảo</h2>
+                  <p class="section-sub">Dùng Xu Vàng kiếm được để mở khóa linh vật, danh hiệu & giao diện!</p>
+                </div>
+                <span class="coin-balance-pill">🪙 <strong id="shop-coins-display">50</strong> Xu</span>
+              </div>
+              <div class="filter-pills shop-tabs" id="shop-category-tabs">
+                <button type="button" class="chip active" data-cat="all">Tất cả</button>
+                <button type="button" class="chip" data-cat="avatar">Linh vật</button>
+                <button type="button" class="chip" data-cat="title">Danh hiệu</button>
+                <button type="button" class="chip" data-cat="theme">Giao diện</button>
+                <button type="button" class="chip" data-cat="powerup">Hỗ trợ</button>
+              </div>
+              <div id="shop-grid" class="shop-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GOALS & REMINDERS -->
+      <section id="tab-settings" class="tab-view">
+        <div class="settings-grid">
+          <!-- Personal Goal Form -->
+          <div class="card">
+            <h2>🎯 Mục tiêu học cá nhân</h2>
+            <p class="section-sub">Cá nhân hóa trải nghiệm học theo nhịp độ và ước mơ của riêng bạn.</p>
+
+            <form id="goal-form" class="form-stack">
+              <div class="form-group">
+                <label for="input-user-name">Tên gọi của bạn</label>
+                <input type="text" id="input-user-name" class="text-input" maxlength="30" placeholder="Ví dụ: Kiệt" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-level">Trình độ hiện tại</label>
+                <select id="input-level" class="select-input full-width">
+                  <option value="beginner">🌱 Cơ bản (Mới bắt đầu / Giao tiếp nền tảng)</option>
+                  <option value="intermediate">🌿 Trung cấp (Giao tiếp & công việc)</option>
+                  <option value="advanced">🌳 Nâng cao (Từ vựng chuyên sâu & sắc thái)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="input-personal-goal">Mục tiêu học tiếng Anh của bạn</label>
+                <input type="text" id="input-personal-goal" class="text-input" maxlength="100" placeholder="Nhập mục tiêu của bạn..." required />
+                <div class="preset-chips" id="goal-preset-chips"></div>
+              </div>
+
+              <div class="form-group">
+                <label>Mục tiêu điểm XP mỗi ngày</label>
+                <div class="xp-target-group" id="xp-target-group">
+                  <button type="button" class="chip" data-xp="50">50 XP (Nhẹ nhàng)</button>
+                  <button type="button" class="chip active" data-xp="100">100 XP (Đều đặn)</button>
+                  <button type="button" class="chip" data-xp="150">150 XP (Tăng tốc)</button>
+                  <button type="button" class="chip" data-xp="200">200 XP (Siêu chăm)</button>
+                </div>
+                <input type="number" id="input-daily-xp" class="text-input" min="20" max="1000" step="10" value="100" />
+              </div>
+
+              <button type="submit" class="btn btn-primary">💾 Lưu mục tiêu cá nhân</button>
+            </form>
+          </div>
+
+          <!-- Daily Reminder Form -->
+          <div class="card">
+            <h2>⏰ Nhắc nhở học mỗi ngày</h2>
+            <p class="section-sub">Đặt khung giờ vàng để KietLayLoi.EngJoy nhắc bạn giữ vững thói quen mỗi ngày.</p>
+
+            <form id="reminder-form" class="form-stack">
+              <label class="toggle-row">
+                <div>
+                  <strong>Bật nhắc nhở hàng ngày</strong>
+                  <span>Hiện thông báo khi đến giờ học hoặc khi bạn chưa đạt mục tiêu ngày</span>
+                </div>
+                <input type="checkbox" id="input-reminder-enabled" class="switch-input" checked />
+              </label>
+
+              <div class="form-group">
+                <label for="input-reminder-time">Giờ nhắc nhở mỗi ngày</label>
+                <input type="time" id="input-reminder-time" class="text-input" value="20:00" />
+              </div>
+
+              <div class="form-group">
+                <label for="input-reminder-note">Lời nhắn động viên bản thân</label>
+                <input type="text" id="input-reminder-note" class="text-input" maxlength="100" value="Chỉ 5 phút mỗi ngày, tiếng Anh sẽ tốt lên từng chút!" />
+              </div>
+
+              <div class="btn-row-wrap">
+                <button type="submit" class="btn btn-primary">🔔 Lưu lịch nhắc</button>
+                <button type="button" class="btn btn-secondary" id="test-notification-btn">Gửi thông báo thử</button>
+                <button type="button" class="btn btn-outline" id="download-ics-btn">📅 Tải lịch nhắc (.ics)</button>
+              </div>
+              <p class="helper-note" id="notification-permission-status">
+                Trạng thái thông báo trình duyệt: Đang kiểm tra...
+              </p>
+            </form>
+
+            <hr class="divider" />
+
+            <div class="data-reset-box">
+              <div>
+                <strong>Quản lý tiến độ học</strong>
+                <p class="section-sub">Dữ liệu được lưu tự động trên trình duyệt của bạn.</p>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="reset-progress-btn">🗑️ Đặt lại tiến độ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: AI SPEAKING PRACTICE -->
+      <section id="tab-speak" class="tab-view">
+        <div class="section-header">
+          <div>
+            <h2>🎙️ Luyện Giao Tiếp Cùng AI qua Microphone</h2>
+            <p class="section-sub">Nhấn micro để nói tiếng Anh trực tiếp, nghe AI phản hồi bằng giọng chuẩn, nhận góp ý tức thì và tích XP!</p>
+          </div>
+          <div class="speak-session-pill">
+            <span>🗣️ Đã luyện nói:</span>
+            <strong id="speak-total-turns">0</strong> lượt
+          </div>
+        </div>
+
+        <div class="speak-layout">
+          <!-- Left: Scenarios & AI Engine Options -->
+          <div class="speak-sidebar">
+            <div class="card">
+              <h3>1. Chọn tình huống giao tiếp</h3>
+              <div id="speak-scenario-list" class="scenario-list"></div>
+            </div>
+
+            <div class="card">
+              <details class="ai-advanced-box">
+                <summary>🤖 Chế độ AI (Mặc định sẵn sàng / Tùy chọn Gemini API)</summary>
+                <p class="section-sub" style="margin:8px 0 10px">
+                  Mặc định <strong>AI Roleplay Thông Minh</strong> hoạt động ngay không cần cài đặt. Nếu bạn muốn AI trò chuyện tự do hoàn toàn, có thể dán Gemini API key cá nhân (chỉ lưu trên trình duyệt của bạn).
+                </p>
+                <div class="form-group">
+                  <label for="gemini-key-input">Gemini API Key (không bắt buộc)</label>
+                  <input type="password" id="gemini-key-input" class="text-input" placeholder="AIza..." autocomplete="off" />
+                </div>
+                <div class="btn-row-wrap" style="margin-top:10px">
+                  <button type="button" class="btn btn-primary btn-sm" id="save-gemini-key-btn">Lưu Key</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="clear-gemini-key-btn">Dùng AI nội bộ</button>
+                </div>
+                <p class="helper-note" id="ai-engine-status" style="margin-top:8px">Chế độ hiện tại: AI Roleplay Thông Minh (Sẵn sàng)</p>
+              </details>
+            </div>
+          </div>
+
+          <!-- Right: Live Voice Conversation Arena -->
+          <div class="card speak-arena-card">
+            <div class="speak-arena-header">
+              <div class="speak-partner-info">
+                <div class="speak-partner-avatar" id="speak-partner-avatar">👩‍🍳</div>
+                <div>
+                  <h3 id="speak-partner-name" style="margin-bottom:2px">Barista Mia</h3>
+                  <p class="section-sub" id="speak-scenario-title">Gọi món ở Quán Cà Phê</p>
+                </div>
+              </div>
+              <div class="speak-header-controls">
+                <label class="inline-check">
+                  <input type="checkbox" id="speak-auto-voice-chk" checked />
+                  <span>Tự đọc câu AI</span>
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" id="speak-restart-btn">🔄 Hội thoại mới</button>
+              </div>
+            </div>
+
+            <div id="speak-chat-log" class="speak-chat-log" aria-live="polite"></div>
+
+            <div id="speak-coach-tip" class="speak-coach-tip hidden"></div>
+
+            <div class="speak-hints-wrap">
+              <div class="speak-hints-label">💡 Gợi ý câu trả lời (bấm 🔊 nghe mẫu hoặc bấm câu để dùng nhanh):</div>
+              <div id="speak-hints-row" class="speak-hints-row"></div>
+            </div>
+
+            <div class="mic-dock">
+              <div id="mic-live-box" class="mic-live-box hidden">
+                <span class="mic-dot"></span>
+                <span id="mic-live-text" style="flex:1">Đang lắng nghe giọng nói tiếng Anh của bạn...</span>
+                <div class="mic-volume-track" aria-hidden="true">
+                  <div id="mic-volume-bar" class="mic-volume-fill" style="width: 10%"></div>
+                </div>
+              </div>
+
+              <div class="mic-controls-row">
+                <button type="button" class="mic-main-btn" id="mic-record-btn">
+                  <span class="mic-btn-ico">🎙️</span>
+                  <span id="mic-btn-label">Nhấn để nói tiếng Anh</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="mic-test-btn" title="Kiểm tra quyền và tín hiệu Micro">
+                  🔧 Kiểm tra Micro
+                </button>
+                <form id="speak-text-form" class="speak-text-form">
+                  <input type="text" id="speak-text-input" class="text-input" placeholder="Hoặc gõ câu tiếng Anh của bạn vào đây..." />
+                  <button type="submit" class="btn btn-primary">Gửi</button>
+                </form>
+              </div>
+
+              <div class="mic-status-bar">
+                <p class="helper-note" id="mic-support-note">
+                  Mẹo: Bấm nút Micro, nói tiếng Anh rồi bấm dừng (hoặc chờ 1 giây để tự động gửi).
+                </p>
+                <button type="button" class="link-btn hidden" id="copy-app-url-btn">📋 Copy link mở Chrome/Safari</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Điều hướng di động">
+      <button type="button" class="nav-btn active" data-tab="home">
+        <span class="nav-ico">🏠</span><span>Trang chủ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="play">
+        <span class="nav-ico">🎮</span><span>Chơi</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="speak">
+        <span class="nav-ico">🎙️</span><span>Nói AI</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="review">
+        <span class="nav-ico">🧠</span><span>Ôn bài</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="rewards">
+        <span class="nav-ico">🏆</span><span>Quà</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <span class="nav-ico">🎯</span><span>Mục tiêu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Topic Preview Modal -->
+  <div id="topic-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="topic-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span id="topic-modal-icon" class="modal-topic-icon">✈️</span>
+          <div>
+            <h2 id="topic-modal-title">Du lịch & Sân bay</h2>
+            <p id="topic-modal-sub" class="section-sub"></p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="close-topic-modal-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="topic-modal-words" class="topic-modal-words"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="topic-modal-review-btn">📇 Lật thẻ chủ đề này</button>
+        <button type="button" class="btn btn-primary" id="topic-modal-play-btn">🎮 Chơi Mini-game chủ đề này</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding Modal -->
+  <div id="onboarding-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="modal-card">
+      <div class="onboarding-hero">
+        <div class="onboarding-mascot">🦉</div>
+        <h2 id="onboarding-title">Chào mừng bạn đến với KietLayLoi.EngJoy!</h2>
+        <p>Thiết lập mục tiêu 10 giây để ứng dụng cá nhân hóa bài học & nhắc nhở cho riêng bạn.</p>
+      </div>
+
+      <form id="onboarding-form" class="form-stack">
+        <div class="form-group">
+          <label for="ob-name">Bạn tên gì nhỉ?</label>
+          <input type="text" id="ob-name" class="text-input" maxlength="30" placeholder="Ví dụ: Kiệt" required />
+        </div>
+        <div class="form-group">
+          <label for="ob-goal">Mục tiêu học tiếng Anh của bạn</label>
+          <input type="text" id="ob-goal" class="text-input" maxlength="100" value="Giao tiếp tự tin khi đi du lịch nước ngoài" required />
+        </div>
+        <div class="form-group">
+          <label for="ob-daily-xp">Mục tiêu mỗi ngày</label>
+          <select id="ob-daily-xp" class="select-input full-width">
+            <option value="50">50 XP / ngày — Nhẹ nhàng (~3 phút)</option>
+            <option value="100" selected>100 XP / ngày — Đều đặn (~5-7 phút)</option>
+            <option value="150">150 XP / ngày — Tăng tốc (~10 phút)</option>
+            <option value="200">200 XP / ngày — Siêu chăm chỉ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ob-reminder-time">Giờ nhắc học mỗi ngày</label>
+          <input type="time" id="ob-reminder-time" class="text-input" value="20:00" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="ob-skip-btn">Để sau</button>
+          <button type="submit" class="btn btn-primary btn-lg">🚀 Bắt đầu hành trình!</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
